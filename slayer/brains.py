@@ -115,7 +115,9 @@ PROMPTS = {
         "Tuner does next. Give no lessons rather than generic advice. Never close a direction past experiments "
         "have not measured, and never ask for fewer models: a round trains up to four at once, so a one-switch "
         "comparison does not need a whole round. One public score is a noisy reading, and on a small board it moves "
-        "more than most gains: never reverse or distrust a switch because of one public result. Only a candidate "
+        "more than most gains: never reverse or distrust a switch because of one public result. "
+        "When `board_stall` is set, CV rose over several readings and the board did not follow: say so in the "
+        "diagnosis, and do not present those CV gains as confirmed. Only a candidate "
         "above the best submitted CV can be submitted, so never ask to submit one below it."
     ),
     "semantic_check": (

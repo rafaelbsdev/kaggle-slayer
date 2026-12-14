@@ -219,6 +219,15 @@ MUTATIONS = [
     ("orchestrator", 'if rounds_without_gain >= self.config.no_gain_rounds:', 'if False:', "tests/test_orchestrator.py"),
     ("orchestrator", 'return CONTRACTS[role].model_validate(entry["output"])', 'pass', "tests/test_orchestrator.py"),
     ("report", 'if snapshots:  # the board shows', 'if False:  # the board shows', "tests/test_cli_report.py"),
+    ("report", 'if e["kind"] == "board_stall"):', 'if False):', "tests/test_cli_report.py"),
+    ("board", 'if s["public_score"] is not None]', 'if True]', "tests/test_board.py"),
+    ("board", '"public_score") >= noise:', '"public_score") > 0:', "tests/test_board.py"),
+    ("board", 'if len(later) < readings:', 'if not later:', "tests/test_board.py"),
+    ("board", 'if round(cv_gain - public_gain, 6) < noise:', 'if cv_gain < noise:', "tests/test_board.py"),
+    ("board", 'return round(entry[key] - start[key], 6)', 'return entry[key] - start[key]', "tests/test_board.py"),
+    ("orchestrator", 'stall = board_stall(self._comparable_submissions())', 'stall = board_stall(self.ledger.read("submission"))', "tests/test_orchestrator.py"),
+    ("orchestrator", 'if stall and stall["since"] not in {e["since"] for e in self.ledger.read("board_stall")}:', 'if stall:', "tests/test_orchestrator.py"),
+    ("orchestrator", '"board_stall": stall,', '"board_stall": None,', "tests/test_orchestrator.py"),
 ]
 
 

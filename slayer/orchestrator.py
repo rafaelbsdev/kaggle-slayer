@@ -13,6 +13,7 @@ from typing import get_args
 
 import numpy as np
 
+from slayer.board import board_stall
 from slayer.brains import BrainRejected, BrainUnavailable, BudgetExceeded, HeuristicBrain
 from slayer.contracts import CONTRACTS, FeaturePlan, ModelPlan, ValidationPlan, experiment_id
 from slayer.data import build_profile, load_competition, temporal_hint
@@ -325,8 +326,7 @@ class Orchestrator:
         if problems:
             self.ledger.append("submission_file_invalid", problems=problems)
 
-        comparable = [s for s in self.ledger.read("submission") if s.get("blend_version") == BLEND_VERSION]
-        best_submitted = max((s["cv"] for s in comparable), default=None)
+        best_submitted = max((s["cv"] for s in self._comparable_submissions()), default=None)
         quota = self.kaggle.quota_left(self.config.slug)
         facts = {"candidates": candidates, "best_submitted_cv": best_submitted, "quota_left": quota,
                  "min_gain": self.config.min_gain, "canary_passed": bool(clean), "file_ok": not problems}
@@ -359,6 +359,9 @@ class Orchestrator:
                            gap=None if score is None else cv - score, reason=reason, error=result.get("error"),
                            blend_version=BLEND_VERSION)
 
+    def _comparable_submissions(self) -> list[dict]:
+        return [s for s in self.ledger.read("submission") if s.get("blend_version") == BLEND_VERSION]
+
     def _submission_summaries(self) -> list[dict]:
         keys = ("candidate", "cv", "public_score", "gap")
         return [{k: s[k] for k in keys} for s in self.ledger.read("submission")[-10:]]
@@ -387,12 +390,21 @@ class Orchestrator:
         scored = [s for s in self.ledger.read("submission") if s["gap"] is not None]
         return scored[-1]["gap"] if scored else None
 
+    def _board_stall(self, step: int) -> dict | None:
+        """The current stall, recorded once per starting point so the ledger keeps when it was first seen."""
+        stall = board_stall(self._comparable_submissions())
+        if stall and stall["since"] not in {e["since"] for e in self.ledger.read("board_stall")}:
+            self.ledger.append("board_stall", round=step, **stall)
+        return stall
+
     def _learn(self, step: int) -> None:
+        stall = self._board_stall(step)
         gap = self._latest_gap()
         if gap is None:
             return
         boards = self.ledger.read("leaderboard")
-        payload = {"round": step, "observed_gap": gap, "recent_submissions": self._submission_summaries(),
+        payload = {"round": step, "observed_gap": gap, "board_stall": stall,
+                   "recent_submissions": self._submission_summaries(),
                    "leaderboard": boards[-1] if boards else None, "lessons": self._lessons(),
                    "experiments": self._experiment_summaries()}
         try:
