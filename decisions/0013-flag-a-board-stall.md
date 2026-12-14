@@ -11,7 +11,8 @@ Decision 0009 ended with a limit: nothing in the loop notices that CV and the bo
 
 ## Decision
 
-After each round, `slayer/board.py` compares the submissions made the current way, with no LLM:
+After each round, `slayer/board.py` compares the loop's own submissions made the current way, with no LLM. Mixes sent by hand
+stay out: some of them record the mean of fold AUCs, which is not the loop's cross-fitted score.
 
 1. The board moved at the last reading that beat its starting point by at least 0.0002, the size decision 0010 reads as a result.
 2. With three or more readings since then, it takes the best CV gain and the best public gain.
@@ -22,7 +23,7 @@ It changes no plan and blocks no submission. A stall says that something needs a
 
 ## What it does on the recorded runs
 
-Replayed over the two ledgers in `runs/`, one submission at a time, comparing only blends of one version:
+Replayed over the two ledgers in `runs/`, one submission at a time, comparing only the loop's blends of one version:
 
 | Run | Flagged | Cleared |
 |---|---|---|

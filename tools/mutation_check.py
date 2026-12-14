@@ -226,7 +226,8 @@ MUTATIONS = [
     ("board", 'if cv_gain < noise or round', 'if round', "tests/test_board.py"),
     ("board", 'if cv_gain < noise or round(cv_gain - public_gain, 6) < noise:', 'if cv_gain < noise:', "tests/test_board.py"),
     ("board", 'return round(entry[key] - start[key], 6)', 'return entry[key] - start[key]', "tests/test_board.py"),
-    ("orchestrator", 'stall = board_stall(self._comparable_submissions())', 'stall = board_stall(self.ledger.read("submission"))', "tests/test_orchestrator.py"),
+    ("orchestrator", 'own = [s for s in self._comparable_submissions()', 'own = [s for s in self.ledger.read("submission")', "tests/test_orchestrator.py"),
+    ("orchestrator", 'if not s.get("operator")]', 'if True]', "tests/test_orchestrator.py"),
     ("orchestrator", 'if stall and stall["since"] not in {e["since"] for e in self.ledger.read("board_stall")}:', 'if stall:', "tests/test_orchestrator.py"),
     ("orchestrator", '"board_stall": stall,', '"board_stall": None,', "tests/test_orchestrator.py"),
 ]

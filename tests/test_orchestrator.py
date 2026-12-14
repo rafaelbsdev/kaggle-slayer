@@ -536,6 +536,17 @@ def test_a_stall_is_not_read_across_blend_versions(tmp_path, iid_raw):
     assert ledger_of(run).read("board_stall") == []
 
 
+def test_a_stall_ignores_mixes_sent_by_hand(tmp_path, iid_raw):
+    """An operator's CV can be the mean of fold AUCs, which is not the loop's cross-fitted score."""
+    raw, hidden = iid_raw
+    brain = Recording()
+    run = orchestrator(tmp_path, FakeKaggle(raw, hidden), brain=brain, rounds=1)
+    for submission in stalled(orchestrator_module.BLEND_VERSION):
+        ledger_of(run).append("submission", **submission, operator=True)
+    run.run()
+    assert [p["board_stall"] for role, p in brain.payloads if role == "analyst"] == [None]
+
+
 def test_the_feature_engineer_is_told_whether_tokens_can_run(tmp_path, iid_raw, monkeypatch):
     raw, hidden = iid_raw
     monkeypatch.setattr(orchestrator_module, "tokenizer_available", lambda: False)

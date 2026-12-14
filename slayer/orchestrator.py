@@ -392,7 +392,8 @@ class Orchestrator:
 
     def _board_stall(self, step: int) -> dict | None:
         """The current stall, recorded once per starting point so the ledger keeps when it was first seen."""
-        stall = board_stall(self._comparable_submissions())
+        own = [s for s in self._comparable_submissions() if not s.get("operator")]  # a person may measure CV another way
+        stall = board_stall(own)
         if stall and stall["since"] not in {e["since"] for e in self.ledger.read("board_stall")}:
             self.ledger.append("board_stall", round=step, **stall)
         return stall
