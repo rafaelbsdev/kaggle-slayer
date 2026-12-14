@@ -34,6 +34,12 @@ def test_flat_cv_on_a_flat_board_is_not_a_stall():
     assert board_stall(readings(*[(f"r{i}", 0.95, 0.94) for i in range(6)])) is None
 
 
+def test_a_falling_board_without_a_cv_gain_is_not_a_stall():
+    """Nothing to distrust: CV never claimed a gain, even though the two drifted apart."""
+    assert board_stall(readings(*[(f"r{i}", 0.95, 0.94 - i * 0.0005) for i in range(5)])) is None
+    assert board_stall(readings(*[(f"r{i}", 0.95 + i * 0.00004, 0.94 - i * 0.0005) for i in range(5)])) is None
+
+
 def test_a_gain_of_exactly_the_noise_moves_the_board():
     """0.95171 - 0.95151 is 0.00019999999999997797 in floats."""
     rows = readings(("a", 0.9500, 0.95151), ("b", 0.9510, 0.95171), ("c", 0.9511, 0.95150), ("d", 0.9512, 0.95150))

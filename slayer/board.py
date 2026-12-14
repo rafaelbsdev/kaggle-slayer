@@ -20,7 +20,7 @@ def board_stall(submissions: list[dict], noise: float = BOARD_NOISE, readings: i
         return None
     cv_gain = max(_gain(s, scored[start], "cv") for s in later)
     public_gain = max(_gain(s, scored[start], "public_score") for s in later)
-    if round(cv_gain - public_gain, 6) < noise:
+    if cv_gain < noise or round(cv_gain - public_gain, 6) < noise:
         return None
     return {"since": scored[start]["candidate"], "readings": len(later), "cv_gain": cv_gain, "public_gain": public_gain}
 

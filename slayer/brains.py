@@ -303,8 +303,11 @@ class HeuristicBrain:
         return schema(action="submit" if go else "hold", candidate_id=best, reason=reason)
 
     def _analyst(self, payload, schema):
-        gap = payload["observed_gap"]
-        return schema(diagnosis=f"The observed gap between CV and public score is {gap}.", cv_lb_gap_cited=gap)
+        gap, stall = payload["observed_gap"], payload.get("board_stall")
+        diagnosis = f"The observed gap between CV and public score is {gap}."
+        if stall:
+            diagnosis += f" CV rose by {stall['cv_gain']} since {stall['since']} and the board did not follow."
+        return schema(diagnosis=diagnosis, cv_lb_gap_cited=gap)
 
     def _semantic_check(self, payload, schema):
         return schema(ok=True)

@@ -522,6 +522,7 @@ def test_a_board_stall_reaches_the_analyst_and_is_recorded_once(tmp_path, iid_ra
     assert len(seen) == 2 and all(s["since"] == "blend-r0" for s in seen)
     recorded = ledger_of(run).read("board_stall")
     assert [(e["since"], e["round"]) for e in recorded] == [("blend-r0", 0)]
+    assert all("since blend-r0" in e["diagnosis"] for e in ledger_of(run).read("lesson"))
 
 
 def test_a_stall_is_not_read_across_blend_versions(tmp_path, iid_raw):

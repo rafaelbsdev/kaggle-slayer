@@ -15,8 +15,8 @@ After each round, `slayer/board.py` compares the submissions made the current wa
 
 1. The board moved at the last reading that beat its starting point by at least 0.0002, the size decision 0010 reads as a result.
 2. With three or more readings since then, it takes the best CV gain and the best public gain.
-3. When CV is ahead by 0.0002 or more, that is a stall. It goes to the ledger once per starting point, to the report, and to
-   the Analyst, who must say so and may not present those CV gains as confirmed.
+3. When CV gained 0.0002 or more and is ahead of the board by at least as much, that is a stall. It goes to the ledger once
+   per starting point, to the report, and to the Analyst, who must say so and may not present those CV gains as confirmed.
 
 It changes no plan and blocks no submission. A stall says that something needs a look, not what is wrong.
 
