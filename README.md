@@ -186,8 +186,8 @@ each guard on a throwaway copy of the code and confirms a test notices:
   [0006](decisions/0006-features-from-public-research.md), [0008](decisions/0008-read-the-definition-not-the-summary.md),
   [0009](decisions/0009-the-test-side-and-boosting-from-a-glm.md) and
   [0010](decisions/0010-joint-keys-counts-and-shared-token-rates.md)). An agent that reads them on its own is not built.
-- Nothing in the loop notices when CV and the board stop moving together and goes to find out why. It happened twice, and a person
-  found the cause both times.
+- The loop flags when CV keeps rising and the board does not follow ([decision 0013](decisions/0013-flag-a-board-stall.md)), but it
+  does not go and find out why. It happened twice before the flag existed, and a person found the cause both times.
 - The public board cannot separate models this close. On public-sized draws of labelled rows, the gap between two of our mixes has a
   standard deviation of about 0.00017, which at our level is about 20 places on the board. Two blends with the same CV scored
   0.95151 and 0.95169, and that is about one standard deviation ([decision 0010](decisions/0010-joint-keys-counts-and-shared-token-rates.md)).

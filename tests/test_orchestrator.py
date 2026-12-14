@@ -504,6 +504,49 @@ def test_a_submission_from_an_older_blend_does_not_set_the_bar(tmp_path, iid_raw
     assert all(s["blend_version"] == orchestrator_module.BLEND_VERSION for s in new)
 
 
+def stalled(version, since="blend-r0"):
+    """Four readings where CV rises and the public score stays put."""
+    rows = [(since, 0.60), ("b", 0.61), ("c", 0.62), ("d", 0.63)]
+    return [dict(ref=name, candidate=name, cv=cv, public_score=0.99, gap=cv - 0.99, reason="Earlier round.", error=None,
+                 blend_version=version) for name, cv in rows]
+
+
+def test_a_board_stall_reaches_the_analyst_and_is_recorded_once(tmp_path, iid_raw):
+    raw, hidden = iid_raw
+    brain = Recording()
+    run = orchestrator(tmp_path, FakeKaggle(raw, hidden), brain=brain, min_gain=0.0, no_gain_rounds=5)
+    for submission in stalled(orchestrator_module.BLEND_VERSION):
+        ledger_of(run).append("submission", **submission)
+    run.run()
+    seen = [p["board_stall"] for role, p in brain.payloads if role == "analyst"]
+    assert len(seen) == 2 and all(s["since"] == "blend-r0" for s in seen)
+    recorded = ledger_of(run).read("board_stall")
+    assert [(e["since"], e["round"]) for e in recorded] == [("blend-r0", 0)]
+    assert all("since blend-r0" in e["diagnosis"] for e in ledger_of(run).read("lesson"))
+
+
+def test_a_stall_is_not_read_across_blend_versions(tmp_path, iid_raw):
+    raw, hidden = iid_raw
+    brain = Recording()
+    run = orchestrator(tmp_path, FakeKaggle(raw, hidden), brain=brain, rounds=1)
+    for submission in stalled(orchestrator_module.BLEND_VERSION - 1):
+        ledger_of(run).append("submission", **submission)
+    run.run()
+    assert [p["board_stall"] for role, p in brain.payloads if role == "analyst"] == [None]
+    assert ledger_of(run).read("board_stall") == []
+
+
+def test_a_stall_ignores_mixes_sent_by_hand(tmp_path, iid_raw):
+    """An operator's CV can be the mean of fold AUCs, which is not the loop's cross-fitted score."""
+    raw, hidden = iid_raw
+    brain = Recording()
+    run = orchestrator(tmp_path, FakeKaggle(raw, hidden), brain=brain, rounds=1)
+    for submission in stalled(orchestrator_module.BLEND_VERSION):
+        ledger_of(run).append("submission", **submission, operator=True)
+    run.run()
+    assert [p["board_stall"] for role, p in brain.payloads if role == "analyst"] == [None]
+
+
 def test_the_feature_engineer_is_told_whether_tokens_can_run(tmp_path, iid_raw, monkeypatch):
     raw, hidden = iid_raw
     monkeypatch.setattr(orchestrator_module, "tokenizer_available", lambda: False)

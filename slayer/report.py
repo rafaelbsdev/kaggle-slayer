@@ -41,6 +41,9 @@ def _results(entries: list[dict]) -> list[str]:
         lines.append(f"- Rank: **{board['rank']} of {board['team_count']}** (top {board['percentile']:.1f}%)")
         cutoffs = ", ".join(f"{name.replace('_', ' ')}: {score:.5f}" for name, score in board["cutoffs"].items())
         lines.append(f"- Public score needed: {cutoffs}")
+    for stall in (e for e in entries if e["kind"] == "board_stall"):
+        lines.append(f"- Board stall seen in round {stall['round']}: in {stall['readings']} readings after "
+                     f"`{stall['since']}`, CV gained {stall['cv_gain']:.5f} and the public score {stall['public_gain']:.5f}.")
     lines += ["- These are public leaderboard numbers. Final standings come when the competition closes.", ""]
     lines += ["## Submissions", ""]
     rows = [[s["ts"], s["candidate"], _number(s["cv"]), _number(s["public_score"]), _number(s["gap"])]

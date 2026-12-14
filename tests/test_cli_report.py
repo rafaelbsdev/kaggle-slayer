@@ -70,6 +70,15 @@ def test_report_ranks_the_teams_own_score_and_not_the_boards_entry(tmp_path):
     assert "left out here" in text
 
 
+def test_report_shows_a_board_stall(tmp_path):
+    ledger = Ledger(tmp_path / "ledger.jsonl")
+    ledger.append("submission", candidate="blend-r20", cv=0.95073, public_score=0.9506, gap=0.00013)
+    ledger.append("board_stall", round=20, since="blend-r6", readings=3, cv_gain=0.00104, public_gain=0.00007)
+    text = write_report(ledger.path).read_text(encoding="utf-8")
+    assert ("Board stall seen in round 20: in 3 readings after `blend-r6`, CV gained 0.00104 and the public score "
+            "0.00007.") in text
+
+
 def test_report_on_an_empty_ledger_says_so(tmp_path):
     text = write_report(tmp_path / "ledger.jsonl").read_text(encoding="utf-8")
     assert "No submissions yet" in text
